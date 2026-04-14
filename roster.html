@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
+    <title>Unit Roster App · 128 days · Early & Night with Names</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #eef2f9;
+            margin: 0;
+            padding: 16px 12px 40px 12px;
+            color: #0f172a;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            background: white;
+            border-radius: 28px;
+            padding: 16px 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03), 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        h1 {
+            font-size: 1.65rem;
+            margin: 0 0 4px 0;
+            font-weight: 700;
+            background: linear-gradient(135deg, #0b2b44, #1e5a7a);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .sub {
+            font-size: 0.85rem;
+            color: #2c5a6e;
+            margin-top: 6px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .badge-date {
+            background: #e6f0fa;
+            padding: 6px 12px;
+            border-radius: 30px;
+            font-weight: 500;
+            font-size: 0.8rem;
+        }
+
+        /* Legend */
+        .legend {
+            background: white;
+            border-radius: 24px;
+            padding: 12px 18px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            align-items: center;
+        }
+
+        .legend-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .shift-sample {
+            width: 32px;
+            height: 32px;
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+
+        .early-bg { background: #d4e6ff; color: #004070; }
+        .night-bg { background: #cfddee; color: #0a2f44; }
+        .rest-bg { background: #e2f7e4; color: #1f6d2f; }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            background: white;
+            border: 1px solid #cbd5e1;
+            padding: 10px 18px;
+            border-radius: 40px;
+            font-weight: 500;
+            font-size: 0.85rem;
+            font-family: inherit;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 1px 1px rgba(0,0,0,0.02);
+        }
+
+        button.primary {
+            background: #1f5e7e;
+            border-color: #1f5e7e;
+            color: white;
+        }
+
+        button.primary:hover { background: #0f4460; }
+        button:hover { background: #f1f5f9; }
+
+        /* Table wrapper (scrollable) */
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 24px;
+            background: white;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+            min-width: 780px;
+        }
+
+        th {
+            background: #f7fafd;
+            padding: 14px 8px;
+            font-weight: 600;
+            color: #1e405b;
+            border-bottom: 1px solid #e2edf2;
+            position: sticky;
+            top: 0;
+            backdrop-filter: blur(2px);
+        }
+
+        td {
+            padding: 12px 6px;
+            border-bottom: 1px solid #ecf3f8;
+            vertical-align: top;
+        }
+
+        .day-col {
+            font-weight: 700;
+            background: #fef9e6;
+            text-align: center;
+            width: 100px;
+        }
+
+        .unit-header {
+            background: #faf5e8;
+            font-weight: 700;
+        }
+
+        .shift-cell {
+            border-radius: 16px;
+            padding: 8px 6px;
+            background: #fefefe;
+        }
+
+        .early {
+            background: #d4e6ff;
+            border-left: 4px solid #0077be;
+        }
+        .night {
+            background: #cfddee;
+            border-left: 4px solid #2c5a6e;
+        }
+        .rest {
+            background: #eaf9ec;
+            color: #2a6b3c;
+        }
+
+        .member-list {
+            font-size: 0.7rem;
+            font-weight: 500;
+            margin-top: 6px;
+            color: #1e3a5f;
+            line-height: 1.3;
+        }
+
+        .shift-label {
+            font-weight: 800;
+            font-size: 0.75rem;
+            letter-spacing: 0.3px;
+            display: inline-block;
+            background: rgba(0,0,0,0.05);
+            padding: 2px 8px;
+            border-radius: 20px;
+        }
+
+        .footer {
+            margin-top: 24px;
+            text-align: center;
+            font-size: 0.7rem;
+            color: #4a627a;
+            background: white;
+            border-radius: 20px;
+            padding: 12px;
+        }
+
+        @media (max-width: 750px) {
+            td, th { padding: 8px 4px; }
+            .member-list { font-size: 0.65rem; }
+            .day-col { width: 85px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>📅 Shift Roster · 4 Units</h1>
+        <div class="sub">
+            <span>🔄 8‑day repeating cycle · 128 days total</span>
+            <span class="badge-date">📆 Start: Tuesday, April 15, 2025</span>
+        </div>
+    </div>
+
+    <div class="legend">
+        <div class="legend-chip"><span class="shift-sample early-bg">🌅 Early</span> 07:00–19:00</div>
+        <div class="legend-chip"><span class="shift-sample night-bg">🌙 Night</span> 19:00–07:00</div>
+        <div class="legend-chip"><span class="shift-sample rest-bg">🟢 Rest</span> day off</div>
+        <div class="legend-chip">👥 <strong>Member names</strong> shown for Early & Night</div>
+    </div>
+
+    <div class="controls">
+        <button id="resetBtn" class="primary">⟳ Reset to 128‑day roster (Apr 15 start)</button>
+        <button id="exportCSV">📎 Export CSV (Excel/Sheets)</button>
+    </div>
+
+    <div class="table-wrapper" id="tableWrapper">
+        <table id="rosterTable">
+            <thead>
+                <tr><th>Date & Day</th><th>Unit A<br><span style="font-weight:normal">Mary, Lenka, Graham, Lubica</span></th>
+                    <th>Unit B<br><span style="font-weight:normal">James, Jonathan, Jozef, Ala</span></th>
+                    <th>Unit C<br><span style="font-weight:normal">Franziska, Ujjwal, Bojan, Amela, Nicole</span></th>
+                    <th>Unit D<br><span style="font-weight:normal">Edin, Wihelmina, Vladimir</span></th>
+                </tr>
+            </thead>
+            <tbody id="rosterBody"></tbody>
+        </table>
+    </div>
+    <div class="footer">
+        ✅ Tap any day to scroll · roster follows exact 8‑day cycle from April 15.<br>
+        Early (E) = 07–19 | Night (N) = 19–07 | Rest (R) = day off. Names appear automatically on shift days.
+    </div>
+</div>
+
+<script>
+    // ----- UNIT NAMES -----
+    const UNIT_MEMBERS = {
+        A: ["Mary", "Lenka", "Graham", "Lubica"],
+        B: ["James", "Jonathan", "Jozef", "Ala"],
+        C: ["Franziska", "Ujjwal", "Bojan", "Amela", "Nicole"],
+        D: ["Edin", "Wihelmina", "Vladimir"]
+    };
+
+    // ----- 8‑DAY ROSTER PATTERN (starting April 15) based on your detailed description -----
+    // For each day in the 8‑day cycle we define: shift for Unit A, B, C, D
+    // Shift codes: "E" = Early, "N" = Night, "R" = Rest
+    //
+    // Your description:
+    // Day1 (Apr15) : A:Rest, B:Night, C:Rest, D:Early
+    // Day2 (Apr16) : A:Early, B:Rest, C:Rest, D:Night
+    // Day3 (Apr17) : A:Early, B:Rest, C:Rest, D:Night
+    // Day4 (Apr18) : A:Night, B:Rest, C:Early, D:Rest
+    // Day5 (Apr19) : A:Night, B:Rest, C:Early, D:Rest
+    // Day6 (Apr20) : A:Rest, B:Early, C:Night, D:Rest
+    // Day7 (Apr21) : A:Rest, B:Early, C:Night, D:Rest
+    // Day8 (Apr22) : A:Rest, B:Night, C:Rest, D:Early
+    // Then repeat identically for next 8‑day blocks.
+    
+    const CYCLE_LENGTH = 8;
+    const PATTERN = [
+        { A: "R", B: "N", C: "R", D: "E" },  // day0 = Apr15
+        { A: "E", B: "R", C: "R", D: "N" },  // day1 = Apr16
+        { A: "E", B: "R", C: "R", D: "N" },  // day2 = Apr17
+        { A: "N", B: "R", C: "E", D: "R" },  // day3 = Apr18
+        { A: "N", B: "R", C: "E", D: "R" },  // day4 = Apr19
+        { A: "R", B: "E", C: "N", D: "R" },  // day5 = Apr20
+        { A: "R", B: "E", C: "N", D: "R" },  // day6 = Apr21
+        { A: "R", B: "N", C: "R", D: "E" }   // day7 = Apr22
+    ];
+    
+    // Validate: exactly 8 days defined
+    console.assert(PATTERN.length === CYCLE_LENGTH, "Pattern length mismatch");
+
+    // ----- Date generation: start = April 15 2025 -----
+    const START_DATE = new Date(2025, 3, 15); // month 3 = April
+    const TOTAL_DAYS = 128;
+    
+    // Day names array
+    const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    
+    function formatDateWithDay(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        const dayName = DAY_NAMES[date.getDay()];
+        return `${y}-${m}-${d}<br><span style="font-size:0.7rem; font-weight:normal;">${dayName}</span>`;
+    }
+    
+    // Get shift for a given day index (0-based from start)
+    function getShiftForDay(dayIndex, unit) {
+        const cyclePos = dayIndex % CYCLE_LENGTH;
+        return PATTERN[cyclePos][unit];
+    }
+    
+    // Get members for a unit if shift is Early or Night, otherwise empty array
+    function getMembersForUnit(unit, shiftCode) {
+        if (shiftCode === "E" || shiftCode === "N") {
+            return UNIT_MEMBERS[unit] || [];
+        }
+        return [];
+    }
+    
+    // Build full roster data (128 days)
+    let rosterCache = null;
+    
+    function buildRoster() {
+        if (rosterCache) return rosterCache;
+        const days = [];
+        for (let i = 0; i < TOTAL_DAYS; i++) {
+            const currentDate = new Date(START_DATE);
+            currentDate.setDate(START_DATE.getDate() + i);
+            const dateHtml = formatDateWithDay(currentDate);
+            const shifts = {
+                A: getShiftForDay(i, "A"),
+                B: getShiftForDay(i, "B"),
+                C: getShiftForDay(i, "C"),
+                D: getShiftForDay(i, "D")
+            };
+            const members = {
+                A: getMembersForUnit("A", shifts.A),
+                B: getMembersForUnit("B", shifts.B),
+                C: getMembersForUnit("C", shifts.C),
+                D: getMembersForUnit("D", shifts.D)
+            };
+            days.push({ dateHtml, shifts, members, dayIndex: i });
+        }
+        rosterCache = days;
+        return rosterCache;
+    }
+    
+    // Helper: shift display text & CSS class
+    function shiftDisplay(shift) {
+        if (shift === "E") return "🌅 Early";
+        if (shift === "N") return "🌙 Night";
+        return "🟢 Rest";
+    }
+    
+    // Render full table
+    function renderRoster() {
+        const roster = buildRoster();
+        const tbody = document.getElementById("rosterBody");
+        tbody.innerHTML = "";
+        
+        for (const day of roster) {
+            const tr = document.createElement("tr");
+            
+            // Date column with day name
+            const tdDate = document.createElement("td");
+            tdDate.className = "day-col";
+            tdDate.innerHTML = day.dateHtml;
+            tr.appendChild(tdDate);
+            
+            // Unit columns: A, B, C, D
+            const units = ["A", "B", "C", "D"];
+            for (const unit of units) {
+                const shift = day.shifts[unit];
+                const members = day.members[unit];
+                const td = document.createElement("td");
+                let shiftClass = "";
+                if (shift === "E") shiftClass = "early";
+                else if (shift === "N") shiftClass = "night";
+                else shiftClass = "rest";
+                td.className = `shift-cell ${shiftClass}`;
+                
+                // shift label + member names
+                let membersHtml = "";
+                if (members.length > 0) {
+                    const namesList = members.join(" · ");
+                    membersHtml = `<div class="member-list">👥 ${namesList}</div>`;
+                }
+                td.innerHTML = `
+                    <div class="shift-label">${shiftDisplay(shift)}</div>
+                    ${membersHtml}
+                `;
+                tr.appendChild(td);
+            }
+            tbody.appendChild(tr);
+        }
+    }
+    
+    // Export to CSV (includes day names)
+    function exportToCSV() {
+        const roster = buildRoster();
+        const rows = [];
+        // Header
+        rows.push(["Date", "Day Name", "Unit A (Shift)", "Unit A Members", "Unit B (Shift)", "Unit B Members", "Unit C (Shift)", "Unit C Members", "Unit D (Shift)", "Unit D Members"].join(","));
+        
+        for (const day of roster) {
+            // Extract plain date and day name from the HTML stored
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = day.dateHtml;
+            const dateText = tempDiv.childNodes[0]?.nodeValue || "";
+            const dayNameSpan = tempDiv.querySelector('span');
+            const dayName = dayNameSpan ? dayNameSpan.textContent : "";
+            
+            const units = ["A","B","C","D"];
+            const row = [dateText, dayName];
+            for (const u of units) {
+                const shift = day.shifts[u];
+                const shiftText = shift === "E" ? "Early" : (shift === "N" ? "Night" : "Rest");
+                const members = day.members[u];
+                const membersStr = members.join("; ");
+                row.push(shiftText);
+                row.push(membersStr);
+            }
+            rows.push(row.map(cell => `"${cell}"`).join(","));
+        }
+        
+        const blob = new Blob(["\uFEFF" + rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+        const link = document.createElement("a");
+        const url = URL.createObjectURL(blob);
+        link.href = url;
+        link.setAttribute("download", "roster_128days_with_daynames.csv");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+    }
+    
+    // Reset (re-render, already using base pattern)
+    function resetRoster() {
+        rosterCache = null;  // force rebuild
+        renderRoster();
+    }
+    
+    // initial load
+    renderRoster();
+    
+    // attach events
+    document.getElementById("resetBtn").addEventListener("click", resetRoster);
+    document.getElementById("exportCSV").addEventListener("click", exportToCSV);
+    
+    // Small UX: make table scroll to top on reset
+    const wrapper = document.getElementById("tableWrapper");
+    if (wrapper) {
+        document.getElementById("resetBtn").addEventListener("click", () => {
+            setTimeout(() => { wrapper.scrollLeft = 0; wrapper.scrollTop = 0; }, 20);
+        });
+    }
+</script>
+</body>
+</html>
